@@ -11,7 +11,7 @@ exports.getTousUtilisateurs = async (req, res) => {
     res.json({ success: true, count: utilisateurs.length, data: utilisateurs });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
-  }
+  }1
 };
 
 // GET tous les clients avec détails
@@ -66,18 +66,27 @@ exports.getClientDetail = async (req, res) => {
 };
 
 // PATCH activer/désactiver un utilisateur
+
 exports.toggleActif = async (req, res) => {
   try {
     const utilisateur = await Utilisateur.findById(req.params.id);
     if (!utilisateur) {
       return res.status(404).json({ success: false, message: 'Utilisateur introuvable' });
     }
+
+    
+    if (utilisateur.role === 'ADMIN') {
+      return res.status(400).json({ success: false, message: 'Impossible de désactiver un admin' });
+    }
+
+    // Inverser le statut
     utilisateur.actif = !utilisateur.actif;
     await utilisateur.save();
+
     res.json({
       success: true,
       message: utilisateur.actif ? 'Compte activé' : 'Compte désactivé',
-      data: utilisateur
+      data: { id: utilisateur._id, actif: utilisateur.actif }
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

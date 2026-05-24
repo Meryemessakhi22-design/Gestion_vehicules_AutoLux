@@ -7,7 +7,7 @@ const creerAdmin = async () => {
 
   const existant = await Utilisateur.findOne({ email: 'admin@autolux.com' });
   if (existant) {
-    console.log('❌ Admin existe déjà');
+    console.log('Admin existe déjà');
     process.exit();
   }
 
@@ -18,9 +18,9 @@ const creerAdmin = async () => {
     role: 'ADMIN'
   });
 
-  console.log('✅ Admin créé avec succès');
-  console.log('📧 Email : admin@autolux.com');
-  console.log('🔑 Mot de passe : admin123');
+  console.log(' Admin créé avec succès');
+  console.log(' Email : admin@autolux.com');
+  console.log(' Mot de passe : admin123');
   process.exit();
 };
 

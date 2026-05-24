@@ -1,24 +1,30 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
-import Navbar from '../components/Navbar';
+import Sidebar from '../components/Sidebar';
 import ExportButtons from '../components/ExportButtons';
 
 const ROLES = {
-  ADMIN:  { color: 'bg-purple-500/20 text-purple-400 border-purple-500/30', label: '👑 Admin' },
-  AGENT:  { color: 'bg-blue-500/20 text-blue-400 border-blue-500/30',       label: '🧑‍💼 Agent' },
-  CLIENT: { color: 'bg-green-500/20 text-green-400 border-green-500/30',    label: '👤 Client' },
+  ADMIN:  { bg: 'rgba(139,92,246,0.1)', color: '#A78BFA', border: 'rgba(139,92,246,0.2)', label: 'Admin' },
+  AGENT:  { bg: 'rgba(37,99,235,0.1)',  color: 'var(--blue3)', border: 'rgba(37,99,235,0.2)', label: 'Agent' },
+  CLIENT: { bg: 'rgba(16,185,129,0.1)', color: 'var(--green)', border: 'rgba(16,185,129,0.2)', label: 'Client' },
+};
+
+const inputStyle = {
+  background: 'var(--bg3)', color: 'var(--text)',
+  border: '1px solid var(--border)', borderRadius: 8,
+  padding: '9px 14px', fontSize: 13, outline: 'none',
+  transition: 'all 0.2s', fontFamily: "'Inter', sans-serif", width: '100%'
 };
 
 export default function GestionUsers() {
-  const [utilisateurs, setUtilisateurs] = useState([]);
-  const [clients, setClients]           = useState([]);
-  const [onglet, setOnglet]             = useState('TOUS');
-  const [chargement, setChargement]     = useState(true);
-  const [recherche, setRecherche]       = useState('');
-  const [clientDetail, setClientDetail] = useState(null);
-  const [loadingDetail, setLoadingDetail] = useState(false);
-  const navigate = useNavigate();
+  const [utilisateurs, setUtilisateurs]     = useState([]);
+  const [clients, setClients]               = useState([]);
+  const [onglet, setOnglet]                 = useState('TOUS');
+  const [chargement, setChargement]         = useState(true);
+  const [recherche, setRecherche]           = useState('');
+  const [clientDetail, setClientDetail]     = useState(null);
+  const [loadingDetail, setLoadingDetail]   = useState(false);
 
   const charger = async () => {
     setChargement(true);
@@ -68,210 +74,418 @@ export default function GestionUsers() {
   const utilisateursFiltres = filtrer(utilisateurs);
   const clientsFiltres      = filtrer(clients);
 
+  const focusStyle = e => { e.target.style.borderColor = 'var(--blue)'; e.target.style.boxShadow = '0 0 0 3px rgba(37,99,235,0.1)'; };
+  const blurStyle  = e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; };
+
   return (
-    <div className="min-h-screen bg-gray-950">
-      <Navbar />
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', fontFamily: "'Inter', sans-serif", background: 'var(--bg)' }}>
+      <Sidebar />
 
-      <div className="max-w-6xl mx-auto p-6">
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
 
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+        {/* ── Topbar ── */}
+        <div style={{
+          padding: '13px 24px',
+          borderBottom: '1px solid var(--border)',
+          background: 'rgba(6,9,18,0.9)',
+          backdropFilter: 'blur(12px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          flexShrink: 0, animation: 'slideDown 0.4s ease'
+        }}>
           <div>
-            <h1 className="text-3xl font-bold text-white">👥 Gestion des Utilisateurs</h1>
-            <p className="text-gray-400 text-sm mt-1">
+            <h1 style={{ fontSize: 17, fontWeight: 600, color: 'var(--text)' }}>
+              Gestion des utilisateurs
+            </h1>
+            <p style={{ fontSize: 11, color: 'var(--text4)', marginTop: 2 }}>
               {utilisateurs.length} utilisateur(s) · {clients.length} client(s)
             </p>
           </div>
-          <ExportButtons type="clients" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <ExportButtons type="clients" />
+          </div>
         </div>
 
-        {/* Onglets */}
-        <div className="flex gap-2 mb-4">
-          {['TOUS', 'CLIENTS'].map(o => (
-            <button key={o} onClick={() => setOnglet(o)}
-              className={`px-5 py-2 rounded-lg text-sm font-medium transition ${
-                onglet === o ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
-              }`}>
-              {o === 'TOUS' ? `👥 Tous (${utilisateurs.length})` : `👤 Clients (${clients.length})`}
-            </button>
-          ))}
-        </div>
+        {/* ── Contenu ── */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
 
-        {/* Recherche */}
-        <input type="text" placeholder="🔍 Rechercher par nom ou email..."
-          value={recherche} onChange={e => setRecherche(e.target.value)}
-          className="w-full bg-gray-800 text-white rounded-xl px-4 py-3 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          {/* Onglets + recherche */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
 
-        {chargement ? (
-          <div className="text-center text-gray-400 py-20">Chargement...</div>
-        ) : onglet === 'TOUS' ? (
+            {/* Onglets */}
+            <div style={{ display: 'flex', gap: 6, background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: 4 }}>
+              {[
+                { key: 'TOUS',    label: `Tous les utilisateurs`, count: utilisateurs.length },
+                { key: 'CLIENTS', label: `Clients`,               count: clients.length },
+              ].map(o => (
+                <button key={o.key} onClick={() => setOnglet(o.key)}
+                  style={{
+                    padding: '7px 14px', borderRadius: 7,
+                    fontSize: 12, fontWeight: 500, cursor: 'pointer',
+                    transition: 'all 0.2s', border: 'none',
+                    fontFamily: "'Inter', sans-serif",
+                    background: onglet === o.key ? 'var(--blue)' : 'transparent',
+                    color: onglet === o.key ? 'white' : 'var(--text3)',
+                    boxShadow: onglet === o.key ? '0 2px 8px rgba(37,99,235,0.3)' : 'none'
+                  }}>
+                  {o.label}
+                  <span style={{
+                    marginLeft: 6, padding: '1px 7px', borderRadius: 20,
+                    fontSize: 10, fontWeight: 700,
+                    background: onglet === o.key ? 'rgba(255,255,255,0.2)' : 'var(--bg3)',
+                    color: onglet === o.key ? 'white' : 'var(--text4)'
+                  }}>
+                    {o.count}
+                  </span>
+                </button>
+              ))}
+            </div>
 
-          <div className="space-y-3">
-            {utilisateursFiltres.map(u => (
-              <div key={u._id} className="bg-gray-900 rounded-2xl p-4 border border-gray-800">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-xl">
-                      {u.role === 'ADMIN' ? '👑' : u.role === 'AGENT' ? '🧑‍💼' : '👤'}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-white font-medium">{u.nom}</p>
-                        <span className={`text-xs px-2 py-0.5 rounded-full border ${ROLES[u.role]?.color}`}>
-                          {ROLES[u.role]?.label}
-                        </span>
-                        {!u.actif && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
-                            Désactivé
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-gray-500 text-sm">{u.email}</p>
-                      <p className="text-gray-600 text-xs">
-                        Inscrit le {new Date(u.date_creation).toLocaleDateString('fr-FR')}
-                      </p>
-                    </div>
-                  </div>
-                  {u.role !== 'ADMIN' && (
-                    <button onClick={() => toggleActif(u._id)}
-                      className={`px-4 py-2 rounded-lg text-sm transition ${
-                        u.actif
-                          ? 'bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30'
-                          : 'bg-green-500/20 text-green-400 border border-green-500/30 hover:bg-green-500/30'
-                      }`}>
-                      {u.actif ? '🚫 Désactiver' : '✅ Activer'}
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
+            {/* Recherche */}
+            <input
+              type="text"
+              placeholder="Rechercher par nom ou email..."
+              value={recherche}
+              onChange={e => setRecherche(e.target.value)}
+              style={{ ...inputStyle, flex: 1, minWidth: 200 }}
+              onFocus={focusStyle} onBlur={blurStyle}
+            />
           </div>
 
-        ) : (
+          {/* ── Contenu onglet ── */}
+          {chargement ? (
+            <div style={{ textAlign: 'center', color: 'var(--text4)', paddingTop: 60, fontSize: 13 }}>
+              Chargement...
+            </div>
+          ) : onglet === 'TOUS' ? (
 
-          <div className="space-y-3">
-            {clientsFiltres.map(c => (
-              <div key={c._id} className="bg-gray-900 rounded-2xl p-4 border border-gray-800">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-xl">
-                      {c.statut === 'FIDEL' ? '⭐' : '👤'}
+            /* ── Tous les utilisateurs ── */
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {utilisateursFiltres.length === 0 ? (
+                <div style={{ textAlign: 'center', color: 'var(--text4)', paddingTop: 40, fontSize: 13 }}>
+                  Aucun utilisateur trouvé
+                </div>
+              ) : utilisateursFiltres.map((u, i) => {
+                const role = ROLES[u.role];
+                return (
+                  <div key={u._id} style={{
+                    background: 'var(--bg2)',
+                    border: '1px solid var(--border)',
+                    borderRadius: 10, padding: '14px 16px',
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    gap: 14, transition: 'all 0.2s',
+                    animation: `fadeUp 0.4s ease ${i * 0.03}s forwards`, opacity: 0
+                  }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.background = 'var(--bg3)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg2)'; }}>
+
+                    {/* Avatar + infos */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <div style={{
+                        width: 38, height: 38, borderRadius: '50%',
+                        background: role?.bg || 'var(--bg4)',
+                        border: `1px solid ${role?.border || 'var(--border)'}`,
+                        display: 'flex', alignItems: 'center',
+                        justifyContent: 'center', fontSize: 15, flexShrink: 0,
+                        color: role?.color
+                      }}>
+                        {u.role === 'ADMIN' ? '◈' : u.role === 'AGENT' ? '◉' : '◻'}
+                      </div>
+
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+                            {u.nom}
+                          </span>
+                          <span style={{
+                            padding: '2px 8px', borderRadius: 20,
+                            background: role?.bg, color: role?.color,
+                            border: `1px solid ${role?.border}`,
+                            fontSize: 10, fontWeight: 600
+                          }}>
+                            {role?.label}
+                          </span>
+                          {!u.actif && (
+                            <span style={{
+                              padding: '2px 8px', borderRadius: 20,
+                              background: 'rgba(239,68,68,0.1)', color: 'var(--red)',
+                              border: '1px solid rgba(239,68,68,0.2)',
+                              fontSize: 10, fontWeight: 600
+                            }}>
+                              Désactivé
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: 11, color: 'var(--text4)', marginTop: 2 }}>{u.email}</div>
+                        <div style={{ fontSize: 10, color: 'var(--text4)', marginTop: 1 }}>
+                          Inscrit le {new Date(u.date_creation).toLocaleDateString('fr-FR')}
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-white font-medium">{c.utilisateur_id?.nom}</p>
+
+                    {/* Action */}
+                    {u.role !== 'ADMIN' && (
+                      <button onClick={() => toggleActif(u._id)}
+                        style={{
+                          padding: '7px 14px', borderRadius: 7, fontSize: 11,
+                          fontWeight: 500, cursor: 'pointer',
+                          transition: 'all 0.2s', whiteSpace: 'nowrap',
+                          fontFamily: "'Inter', sans-serif",
+                          background: u.actif ? 'rgba(239,68,68,0.08)' : 'rgba(16,185,129,0.08)',
+                          color: u.actif ? 'var(--red)' : 'var(--green)',
+                          border: `1px solid ${u.actif ? 'rgba(239,68,68,0.2)' : 'rgba(16,185,129,0.2)'}`
+                        }}
+                        onMouseEnter={e => e.currentTarget.style.opacity = '0.8'}
+                        onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
+                        {u.actif ? '× Désactiver' : '✓ Activer'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+          ) : (
+
+            /* ── Clients ── */
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {clientsFiltres.length === 0 ? (
+                <div style={{ textAlign: 'center', color: 'var(--text4)', paddingTop: 40, fontSize: 13 }}>
+                  Aucun client trouvé
+                </div>
+              ) : clientsFiltres.map((c, i) => (
+                <div key={c._id} style={{
+                  background: 'var(--bg2)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 10, padding: '14px 16px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  gap: 14, transition: 'all 0.2s',
+                  animation: `fadeUp 0.4s ease ${i * 0.03}s forwards`, opacity: 0
+                }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.background = 'var(--bg3)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg2)'; }}>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
+
+                    {/* Avatar */}
+                    <div style={{
+                      width: 38, height: 38, borderRadius: '50%',
+                      background: c.statut === 'FIDEL' ? 'rgba(245,158,11,0.1)' : 'var(--bg4)',
+                      border: `1px solid ${c.statut === 'FIDEL' ? 'rgba(245,158,11,0.2)' : 'var(--border)'}`,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 16, flexShrink: 0,
+                      color: c.statut === 'FIDEL' ? '#F59E0B' : 'var(--text3)'
+                    }}>
+                      {c.statut === 'FIDEL' ? '⭐' : '◻'}
+                    </div>
+
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+                          {c.utilisateur_id?.nom}
+                        </span>
                         {c.statut === 'FIDEL' && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
-                            ⭐ Fidèle
+                          <span style={{
+                            padding: '2px 8px', borderRadius: 20,
+                            background: 'rgba(245,158,11,0.1)', color: '#F59E0B',
+                            border: '1px solid rgba(245,158,11,0.2)',
+                            fontSize: 10, fontWeight: 600
+                          }}>
+                            Fidèle ⭐
                           </span>
                         )}
                       </div>
-                      <p className="text-gray-500 text-sm">{c.utilisateur_id?.email}</p>
-                      <div className="flex items-center gap-3 mt-1 flex-wrap">
-                        <span className="text-gray-600 text-xs">📍 {c.nombre_locations} location(s)</span>
-                        {c.telephone && <span className="text-gray-600 text-xs">📞 {c.telephone}</span>}
-                        {c.numero_permis && <span className="text-gray-600 text-xs">🪪 {c.numero_permis}</span>}
+                      <div style={{ fontSize: 11, color: 'var(--text4)', marginTop: 2 }}>
+                        {c.utilisateur_id?.email}
                       </div>
-                      <div className="mt-2 flex items-center gap-2">
-                        <div className="w-32 bg-gray-700 rounded-full h-1.5">
-                          <div className="bg-amber-500 h-1.5 rounded-full transition-all"
-                            style={{ width: `${Math.min((c.nombre_locations / 5) * 100, 100)}%` }} />
+                      <div style={{ display: 'flex', gap: 12, marginTop: 4, flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: 11, color: 'var(--text4)' }}>
+                          ◷ {c.nombre_locations} location(s)
+                        </span>
+                        {c.telephone && (
+                          <span style={{ fontSize: 11, color: 'var(--text4)' }}>
+                            ◉ {c.telephone}
+                          </span>
+                        )}
+                        {c.numero_permis && (
+                          <span style={{ fontSize: 11, color: 'var(--text4)' }}>
+                            ◈ {c.numero_permis}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Barre fidélité */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+                        <div style={{ width: 100, height: 3, background: 'var(--bg4)', borderRadius: 3, overflow: 'hidden' }}>
+                          <div style={{
+                            height: '100%', borderRadius: 3,
+                            background: c.statut === 'FIDEL' ? '#F59E0B' : 'var(--blue)',
+                            width: `${Math.min((c.nombre_locations / 5) * 100, 100)}%`,
+                            transition: 'width 0.8s ease'
+                          }} />
                         </div>
-                        <span className="text-gray-500 text-xs">{c.nombre_locations}/5 pour être fidèle</span>
+                        <span style={{ fontSize: 10, color: 'var(--text4)' }}>
+                          {c.nombre_locations}/5
+                          {c.statut !== 'FIDEL' ? ' pour être fidèle' : ' ✓'}
+                        </span>
                       </div>
                     </div>
                   </div>
-                  <button onClick={() => voirDetailClient(c._id)}
-                    className="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-4 py-2 rounded-lg text-sm hover:bg-amber-500/30 transition">
-                    Voir détails
+
+                  <button
+                    onClick={() => voirDetailClient(c._id)}
+                    disabled={loadingDetail}
+                    style={{
+                      padding: '7px 14px', borderRadius: 7, fontSize: 11,
+                      fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap',
+                      background: 'rgba(37,99,235,0.08)', color: 'var(--blue3)',
+                      border: '1px solid rgba(37,99,235,0.2)',
+                      transition: 'all 0.2s', fontFamily: "'Inter', sans-serif"
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(37,99,235,0.15)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'rgba(37,99,235,0.08)'}>
+                    Voir détails →
                   </button>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Modal détail client */}
+      {/* ── Modal détail client ── */}
       {clientDetail && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h2 className="text-2xl font-bold text-white">
-                    {clientDetail.client.utilisateur_id?.nom}
-                  </h2>
-                  <p className="text-gray-400 text-sm">{clientDetail.client.utilisateur_id?.email}</p>
+        <div style={{
+          position: 'fixed', inset: 0,
+          background: 'rgba(0,0,0,0.75)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 50, padding: 16
+        }}>
+          <div style={{
+            background: 'var(--bg2)',
+            border: '1px solid var(--border2)',
+            borderRadius: 14, width: '100%', maxWidth: 560,
+            maxHeight: '88vh', overflowY: 'auto',
+            animation: 'scaleIn 0.25s ease'
+          }}>
+            <div style={{ padding: '22px 24px' }}>
+
+              {/* Header modal */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{
+                    width: 44, height: 44, borderRadius: '50%',
+                    background: clientDetail.client.statut === 'FIDEL' ? 'rgba(245,158,11,0.12)' : 'var(--bg4)',
+                    border: `1px solid ${clientDetail.client.statut === 'FIDEL' ? 'rgba(245,158,11,0.25)' : 'var(--border)'}`,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20
+                  }}>
+                    {clientDetail.client.statut === 'FIDEL' ? '⭐' : '◻'}
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>
+                      {clientDetail.client.utilisateur_id?.nom}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--text4)', marginTop: 2 }}>
+                      {clientDetail.client.utilisateur_id?.email}
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   {clientDetail.client.statut === 'FIDEL' && (
-                    <span className="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-sm px-3 py-1 rounded-full">
-                      ⭐ Client Fidèle
+                    <span style={{
+                      padding: '4px 12px', borderRadius: 20,
+                      background: 'rgba(245,158,11,0.1)', color: '#F59E0B',
+                      border: '1px solid rgba(245,158,11,0.2)',
+                      fontSize: 11, fontWeight: 600
+                    }}>
+                      Client Fidèle ⭐
                     </span>
                   )}
                   <button onClick={() => setClientDetail(null)}
-                    className="text-gray-500 hover:text-white text-xl ml-2">✕</button>
+                    style={{
+                      width: 28, height: 28, borderRadius: '50%',
+                      background: 'var(--bg3)', border: '1px solid var(--border)',
+                      cursor: 'pointer', color: 'var(--text3)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 13
+                    }}>✕</button>
                 </div>
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-3 gap-3 mb-6">
-                <div className="bg-gray-800 rounded-xl p-3 text-center">
-                  <p className="text-2xl font-bold text-amber-500">{clientDetail.stats.nombre_locations}</p>
-                  <p className="text-gray-400 text-xs">Total locations</p>
-                </div>
-                <div className="bg-gray-800 rounded-xl p-3 text-center">
-                  <p className="text-2xl font-bold text-blue-400">
-                    {clientDetail.reservations.filter(r => r.statut === 'CONFIRMEE').length}
-                  </p>
-                  <p className="text-gray-400 text-xs">En cours</p>
-                </div>
-                <div className="bg-gray-800 rounded-xl p-3 text-center">
-                  <p className="text-2xl font-bold text-green-400">{clientDetail.historique.length}</p>
-                  <p className="text-gray-400 text-xs">Terminées</p>
-                </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 18 }}>
+                {[
+                  { val: clientDetail.stats.nombre_locations, label: 'Total locations', color: 'var(--blue3)' },
+                  { val: clientDetail.reservations.filter(r => r.statut === 'CONFIRMEE').length, label: 'En cours', color: 'var(--green)' },
+                  { val: clientDetail.historique.length, label: 'Terminées', color: 'var(--text2)' },
+                ].map((s, i) => (
+                  <div key={i} style={{
+                    background: 'var(--bg3)', borderRadius: 10,
+                    padding: '12px 14px', textAlign: 'center',
+                    border: '1px solid var(--border)'
+                  }}>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: s.color }}>{s.val}</div>
+                    <div style={{ fontSize: 10, color: 'var(--text4)', marginTop: 3 }}>{s.label}</div>
+                  </div>
+                ))}
               </div>
 
               {/* Infos */}
-              <div className="bg-gray-800 rounded-xl p-4 mb-4 text-sm space-y-2">
-                {clientDetail.client.telephone && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Téléphone</span>
-                    <span className="text-white">{clientDetail.client.telephone}</span>
+              <div style={{
+                background: 'var(--bg3)', border: '1px solid var(--border)',
+                borderRadius: 10, padding: '14px 16px', marginBottom: 16
+              }}>
+                {[
+                  clientDetail.client.telephone && ['Téléphone', clientDetail.client.telephone],
+                  clientDetail.client.numero_permis && ['N° Permis', clientDetail.client.numero_permis],
+                  ['Inscrit le', new Date(clientDetail.client.date_inscription).toLocaleDateString('fr-FR')],
+                  ['Progression fidélité', `${clientDetail.stats.nombre_locations}/5 locations`],
+                ].filter(Boolean).map(([label, val], i, arr) => (
+                  <div key={i} style={{
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                    padding: '6px 0',
+                    borderBottom: i < arr.length - 1 ? '1px solid var(--border)' : 'none'
+                  }}>
+                    <span style={{ fontSize: 12, color: 'var(--text4)' }}>{label}</span>
+                    <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text2)' }}>{val}</span>
                   </div>
-                )}
-                {clientDetail.client.numero_permis && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">N° Permis</span>
-                    <span className="text-white">{clientDetail.client.numero_permis}</span>
+                ))}
+
+                {/* Barre fidélité */}
+                <div style={{ marginTop: 10 }}>
+                  <div style={{ height: 4, background: 'var(--bg4)', borderRadius: 4, overflow: 'hidden' }}>
+                    <div style={{
+                      height: '100%', borderRadius: 4,
+                      background: clientDetail.client.statut === 'FIDEL' ? '#F59E0B' : 'var(--blue)',
+                      width: `${Math.min((clientDetail.stats.nombre_locations / 5) * 100, 100)}%`,
+                      transition: 'width 0.8s ease'
+                    }} />
                   </div>
-                )}
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Inscrit le</span>
-                  <span className="text-white">
-                    {new Date(clientDetail.client.date_inscription).toLocaleDateString('fr-FR')}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Progression fidélité</span>
-                  <span className="text-amber-500">{clientDetail.stats.nombre_locations}/5 locations</span>
                 </div>
               </div>
 
               {/* Réservation en cours */}
               {clientDetail.reservations.filter(r => r.statut === 'CONFIRMEE').length > 0 && (
-                <div className="mb-4">
-                  <h3 className="text-white font-bold mb-2">🔵 Réservation en cours</h3>
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8 }}>
+                    Réservation en cours
+                  </div>
                   {clientDetail.reservations.filter(r => r.statut === 'CONFIRMEE').map(r => (
-                    <div key={r._id} className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-3 text-sm">
-                      <p className="text-white font-medium">{r.vehicule_id?.marque} {r.vehicule_id?.modele}</p>
-                      <div className="flex justify-between text-gray-400 mt-1">
+                    <div key={r._id} style={{
+                      background: 'rgba(37,99,235,0.06)',
+                      border: '1px solid rgba(37,99,235,0.15)',
+                      borderRadius: 9, padding: '11px 14px'
+                    }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>
+                        {r.vehicule_id?.marque} {r.vehicule_id?.modele}
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text4)' }}>
                         <span>
-                          {new Date(r.date_debut).toLocaleDateString('fr-FR')} →{' '}
+                          {new Date(r.date_debut).toLocaleDateString('fr-FR')}
+                          {' → '}
                           {new Date(r.date_fin).toLocaleDateString('fr-FR')}
                         </span>
-                        <span className="text-amber-500 font-bold">{r.prix_total} MAD</span>
+                        <span style={{ color: 'var(--blue3)', fontWeight: 600 }}>{r.prix_total} MAD</span>
                       </div>
                     </div>
                   ))}
@@ -280,33 +494,47 @@ export default function GestionUsers() {
 
               {/* Historique */}
               <div>
-                <h3 className="text-white font-bold mb-2">📚 Historique ({clientDetail.historique.length})</h3>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8 }}>
+                  Historique des locations ({clientDetail.historique.length})
+                </div>
                 {clientDetail.historique.length === 0 ? (
-                  <p className="text-gray-500 text-sm">Aucune location terminée</p>
+                  <div style={{ fontSize: 12, color: 'var(--text4)', textAlign: 'center', padding: '20px 0' }}>
+                    Aucune location terminée
+                  </div>
                 ) : (
-                  <div className="space-y-2 max-h-48 overflow-y-auto">
-                    {clientDetail.historique.map(h => (
-                      <div key={h._id} className="bg-gray-800 rounded-xl p-3 text-sm">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <p className="text-white font-medium">{h.vehicule_id?.marque} {h.vehicule_id?.modele}</p>
-                            <p className="text-gray-500 text-xs">
-                              {new Date(h.date_debut).toLocaleDateString('fr-FR')} →{' '}
-                              {new Date(h.date_retour_reelle).toLocaleDateString('fr-FR')}
-                            </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
+                    {clientDetail.historique.map((h, i) => (
+                      <div key={h._id} style={{
+                        background: 'var(--bg3)', borderRadius: 9,
+                        padding: '10px 14px', border: '1px solid var(--border)',
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                      }}>
+                        <div>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>
+                            {h.vehicule_id?.marque} {h.vehicule_id?.modele}
                           </div>
-                          <div className="text-right">
-                            <p className="text-amber-500 font-bold">{h.prix_total} MAD</p>
-                            {h.penalite > 0 && (
-                              <p className="text-red-400 text-xs">+{h.penalite} MAD pénalité</p>
-                            )}
+                          <div style={{ fontSize: 10, color: 'var(--text4)', marginTop: 2 }}>
+                            {new Date(h.date_debut).toLocaleDateString('fr-FR')}
+                            {' → '}
+                            {new Date(h.date_retour_reelle).toLocaleDateString('fr-FR')}
                           </div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--blue3)' }}>
+                            {h.prix_total} MAD
+                          </div>
+                          {h.penalite > 0 && (
+                            <div style={{ fontSize: 10, color: 'var(--red)', marginTop: 2 }}>
+                              +{h.penalite} MAD pénalité
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
+
             </div>
           </div>
         </div>

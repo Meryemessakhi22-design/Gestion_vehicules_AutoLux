@@ -12,6 +12,7 @@ exports.proteger = async (req, res, next) => {
   try {
     console.log('TOKEN RECU:', token);
     console.log('JWT_SECRET:', process.env.JWT_SECRET);
+    
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     console.log('DECODED:', decoded);
     req.utilisateur = await Utilisateur.findById(decoded.id);

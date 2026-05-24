@@ -9,13 +9,25 @@ const Utilisateur        = require('../models/Utilisateur');
 // ── Helper CSV ────────────────────────────
 const envoyerCSV = (res, nom, fields, data) => {
   try {
-    const parser = new Parser({ fields });
-    const csv    = parser.parse(data);
+    const parser = new Parser({
+      fields,
+      delimiter: ';'
+    });
+
+    const csv = parser.parse(data);
+
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="${nom}.csv"`);
-    res.send('\uFEFF' + csv); // BOM pour Excel
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${nom}.csv"`
+    );
+
+    res.send('\uFEFF' + csv);
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({
+      success: false,
+      message: err.message
+    });
   }
 };
 

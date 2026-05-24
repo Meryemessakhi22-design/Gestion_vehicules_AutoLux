@@ -6,11 +6,11 @@ import { reservationService } from '../services/reservationService';
 export default function Reserver() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [vehicule, setVehicule] = useState(null);
-  const [form, setForm] = useState({ date_debut: '', date_fin: '' });
-  const [prix, setPrix] = useState(null);
-  const [erreur, setErreur] = useState('');
-  const [succes, setSucces] = useState('');
+  const [vehicule, setVehicule]   = useState(null);
+  const [form, setForm]           = useState({ date_debut: '', date_fin: '' });
+  const [prix, setPrix]           = useState(null);
+  const [erreur, setErreur]       = useState('');
+  const [succes, setSucces]       = useState('');
   const [chargement, setChargement] = useState(false);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function Reserver() {
     setChargement(true);
     try {
       await reservationService.creer({ vehicule_id: id, ...form });
-      setSucces('✅ Réservation confirmée avec succès !');
+      setSucces('Réservation confirmée avec succès !');
       setTimeout(() => navigate('/mes-reservations'), 2000);
     } catch (err) {
       setErreur(err.response?.data?.message || 'Erreur lors de la réservation');
@@ -42,73 +42,204 @@ export default function Reserver() {
     }
   };
 
+  const focusStyle = e => { e.target.style.borderColor = 'var(--blue)'; e.target.style.boxShadow = '0 0 0 3px rgba(37,99,235,0.1)'; };
+  const blurStyle  = e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; };
+
+  const jours = form.date_debut && form.date_fin
+    ? Math.ceil((new Date(form.date_fin) - new Date(form.date_debut)) / (1000 * 60 * 60 * 24))
+    : 0;
+
   if (!vehicule) return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center text-white">
-      Chargement...
+    <div style={{
+      minHeight: '100vh', background: 'var(--bg)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: "'Inter', sans-serif", color: 'var(--text4)', fontSize: 14
+    }}>
+      <div style={{ textAlign: 'center' }}>
+        <div style={{ fontSize: 32, marginBottom: 12, animation: 'pulse 2s infinite' }}>🚗</div>
+        Chargement...
+      </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-gray-950 p-6 flex items-center justify-center">
-      <div className="w-full max-w-md">
+    <div style={{
+      minHeight: '100vh', background: 'var(--bg)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: '32px 16px', fontFamily: "'Inter', sans-serif"
+    }}>
+      <div style={{ width: '100%', maxWidth: 420 }}>
+
+        {/* Retour */}
         <button onClick={() => navigate('/vehicules')}
-          className="text-gray-400 hover:text-white mb-6 flex items-center gap-2">
-          ← Retour
+          style={{
+            display: 'flex', alignItems: 'center', gap: 6,
+            fontSize: 13, color: 'var(--text4)', background: 'none',
+            border: 'none', cursor: 'pointer', marginBottom: 20,
+            fontFamily: "'Inter', sans-serif', transition: 'color 0.2s"
+          }}
+          onMouseEnter={e => e.target.style.color = 'var(--text2)'}
+          onMouseLeave={e => e.target.style.color = 'var(--text4)'}>
+          ← Retour aux véhicules
         </button>
 
-        <div className="bg-gray-900 rounded-2xl overflow-hidden">
-          <div className="h-48 bg-gray-800">
+        {/* Card */}
+        <div style={{
+          background: 'var(--bg2)', border: '1px solid var(--border)',
+          borderRadius: 14, overflow: 'hidden',
+          animation: 'fadeUp 0.4s ease'
+        }}>
+
+          {/* Image */}
+          <div style={{ height: 180, background: 'var(--bg3)', position: 'relative' }}>
             {vehicule.image_url ? (
               <img src={`http://localhost:5000${vehicule.image_url}`} alt=""
-                className="w-full h-full object-cover" />
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-6xl">🚗</div>
+              <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 52 }}>🚗</div>
             )}
+            {/* Badge prix */}
+            <div style={{
+              position: 'absolute', bottom: 12, right: 12,
+              padding: '5px 12px', borderRadius: 20,
+              background: 'rgba(6,9,18,0.85)', backdropFilter: 'blur(8px)',
+              border: '1px solid var(--border2)',
+              fontSize: 13, fontWeight: 700, color: 'var(--blue3)'
+            }}>
+              {vehicule.prix_par_jour} MAD/j
+            </div>
           </div>
 
-          <div className="p-6">
-            <h2 className="text-2xl font-bold text-white">{vehicule.marque} {vehicule.modele}</h2>
-            <p className="text-amber-500 font-semibold">{vehicule.prix_par_jour} MAD / jour</p>
+          <div style={{ padding: '20px 22px' }}>
 
+            {/* Titre */}
+            <div style={{ fontSize: 19, fontWeight: 700, color: 'var(--text)', marginBottom: 2 }}>
+              {vehicule.marque} {vehicule.modele}
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--text4)', marginBottom: 18 }}>
+              {vehicule.immatriculation} · {vehicule.carburant} · {vehicule.transmission}
+            </div>
+
+            {/* Messages */}
             {succes && (
-              <div className="bg-green-500/10 border border-green-500 text-green-400 rounded-lg p-3 my-4 text-sm">
-                {succes}
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: 8,
+                padding: '10px 14px', borderRadius: 9, marginBottom: 14,
+                background: 'rgba(16,185,129,0.08)',
+                border: '1px solid rgba(16,185,129,0.2)',
+                fontSize: 13, color: 'var(--green)',
+                animation: 'scaleIn 0.2s ease'
+              }}>
+                ✓ {succes}
               </div>
             )}
             {erreur && (
-              <div className="bg-red-500/10 border border-red-500 text-red-400 rounded-lg p-3 my-4 text-sm">
-                {erreur}
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: 8,
+                padding: '10px 14px', borderRadius: 9, marginBottom: 14,
+                background: 'rgba(239,68,68,0.08)',
+                border: '1px solid rgba(239,68,68,0.2)',
+                fontSize: 13, color: 'var(--red)',
+                animation: 'scaleIn 0.2s ease'
+              }}>
+                ⚠ {erreur}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-              <div>
-                <label className="text-gray-400 text-sm block mb-1">Date de début</label>
-                <input type="date" value={form.date_debut}
-                  min={new Date().toISOString().split('T')[0]}
-                  onChange={e => setForm({...form, date_debut: e.target.value})} required
-                  className="w-full bg-gray-800 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-              </div>
+            {/* Formulaire */}
+            <form onSubmit={handleSubmit}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
-              <div>
-                <label className="text-gray-400 text-sm block mb-1">Date de fin</label>
-                <input type="date" value={form.date_fin}
-                  min={form.date_debut || new Date().toISOString().split('T')[0]}
-                  onChange={e => setForm({...form, date_fin: e.target.value})} required
-                  className="w-full bg-gray-800 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-              </div>
-
-              {prix && (
-                <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-center">
-                  <p className="text-gray-400 text-sm">Prix estimé</p>
-                  <p className="text-amber-500 text-3xl font-bold">{prix} MAD</p>
+                <div>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: 'var(--text4)', marginBottom: 5 }}>
+                    Date de début
+                  </label>
+                  <input
+                    type="date"
+                    value={form.date_debut}
+                    min={new Date().toISOString().split('T')[0]}
+                    onChange={e => setForm({...form, date_debut: e.target.value})}
+                    required
+                    style={{
+                      width: '100%', padding: '10px 14px',
+                      background: 'var(--bg3)', color: 'var(--text)',
+                      border: '1px solid var(--border)', borderRadius: 8,
+                      fontSize: 13, outline: 'none', transition: 'all 0.2s',
+                      fontFamily: "'Inter', sans-serif", boxSizing: 'border-box'
+                    }}
+                    onFocus={focusStyle} onBlur={blurStyle}
+                  />
                 </div>
-              )}
 
-              <button type="submit" disabled={chargement}
-                className="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-lg py-3 transition disabled:opacity-50">
-                {chargement ? 'Réservation en cours...' : '✅ Confirmer la réservation'}
-              </button>
+                <div>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: 'var(--text4)', marginBottom: 5 }}>
+                    Date de fin
+                  </label>
+                  <input
+                    type="date"
+                    value={form.date_fin}
+                    min={form.date_debut || new Date().toISOString().split('T')[0]}
+                    onChange={e => setForm({...form, date_fin: e.target.value})}
+                    required
+                    style={{
+                      width: '100%', padding: '10px 14px',
+                      background: 'var(--bg3)', color: 'var(--text)',
+                      border: '1px solid var(--border)', borderRadius: 8,
+                      fontSize: 13, outline: 'none', transition: 'all 0.2s',
+                      fontFamily: "'Inter', sans-serif", boxSizing: 'border-box'
+                    }}
+                    onFocus={focusStyle} onBlur={blurStyle}
+                  />
+                </div>
+
+                {/* Estimation prix */}
+                {prix && jours > 0 && (
+                  <div style={{
+                    background: 'rgba(37,99,235,0.05)',
+                    border: '1px solid rgba(37,99,235,0.15)',
+                    borderRadius: 10, padding: '14px 16px',
+                    animation: 'scaleIn 0.2s ease'
+                  }}>
+                    <div style={{ fontSize: 11, color: 'var(--text4)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 500 }}>
+                      Estimation du prix
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                        <span style={{ color: 'var(--text4)' }}>Durée</span>
+                        <span style={{ color: 'var(--text2)', fontWeight: 500 }}>{jours} jour(s)</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                        <span style={{ color: 'var(--text4)' }}>Prix/jour</span>
+                        <span style={{ color: 'var(--text2)', fontWeight: 500 }}>{vehicule.prix_par_jour} MAD</span>
+                      </div>
+                      <div style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>Total estimé</span>
+                        <span style={{ fontSize: 22, fontWeight: 700, color: 'var(--blue3)' }}>{prix} MAD</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={chargement}
+                  style={{
+                    width: '100%', padding: '12px',
+                    background: chargement ? '#1D4ED8' : 'var(--blue)',
+                    color: 'white', border: 'none', borderRadius: 9,
+                    fontSize: 13, fontWeight: 600,
+                    cursor: chargement ? 'not-allowed' : 'pointer',
+                    opacity: chargement ? 0.8 : 1,
+                    transition: 'all 0.2s', fontFamily: "'Inter', sans-serif",
+                    boxShadow: '0 4px 16px rgba(37,99,235,0.3)',
+                    marginTop: 4
+                  }}
+                  onMouseEnter={e => { if (!chargement) e.target.style.background = '#1D4ED8'; }}
+                  onMouseLeave={e => { if (!chargement) e.target.style.background = 'var(--blue)'; }}>
+                  {chargement ? '⟳ Réservation en cours...' : 'Confirmer la réservation →'}
+                </button>
+              </div>
             </form>
           </div>
         </div>

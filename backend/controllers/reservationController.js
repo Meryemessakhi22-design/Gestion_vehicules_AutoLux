@@ -132,9 +132,13 @@ exports.mesReservations = async (req, res) => {
 exports.toutesReservations = async (req, res) => {
   try {
     const reservations = await Reservation.find()
-      .populate('vehicule_id', 'marque modele immatriculation prix_par_jour')
-      .populate({ path: 'client_id', populate: { path: 'utilisateur_id', select: 'nom email' } })
+      .populate('vehicule_id')  
+      .populate({
+        path: 'client_id',
+        populate: { path: 'utilisateur_id', select: 'nom email' }
+      })
       .sort({ date_creation: -1 });
+
     res.json({ success: true, data: reservations });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -224,7 +228,7 @@ exports.validerRetour = async (req, res) => {
       success: true,
       message: jours_retard > 0
         ? `Retour validé avec ${jours_retard} jour(s) de retard. Pénalité: ${penalite} MAD`
-        : 'Retour validé sans retard ✅',
+        : 'Retour validé sans retard ',
       data: { jours_retard, penalite, nouvel_etat_vehicule: nouvelEtat }
     });
 

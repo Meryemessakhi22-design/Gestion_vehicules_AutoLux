@@ -23,8 +23,8 @@ export default function Navbar() {
             utilisateur.role === 'AGENT'  ? '/agent/dashboard'  :
             '/client/dashboard'
           )} className="flex items-center gap-2 hover:opacity-80 transition">
-            <span className="text-2xl">🚗</span>
-            <span className="text-amber-500 font-bold text-lg">AutoLux</span>
+            <span className="text-2xl"></span>
+            <span className="text-amber-500 font-bold text-lg">Auto_Moto</span>
           </button>
 
           {/* Bouton retour dashboard si pas déjà dessus */}
@@ -51,7 +51,7 @@ export default function Navbar() {
                     ? 'bg-amber-500 text-black font-bold'
                     : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
                 }`}>
-                🚗 Véhicules
+                Véhicules
               </button>
               <button onClick={() => navigate('/reservations-agent')}
                 className={`px-3 py-1.5 rounded-lg text-sm transition ${
@@ -59,7 +59,7 @@ export default function Navbar() {
                     ? 'bg-amber-500 text-black font-bold'
                     : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
                 }`}>
-                📋 Réservations
+                 Réservations
               </button>
             </>
           )}
@@ -85,7 +85,7 @@ export default function Navbar() {
                     ? 'bg-amber-500 text-black font-bold'
                     : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
                 }`}>
-                🚗 Véhicules
+                Véhicules
               </button>
               <button onClick={() => navigate('/mes-reservations')}
                 className={`px-3 py-1.5 rounded-lg text-sm transition ${
@@ -93,7 +93,7 @@ export default function Navbar() {
                     ? 'bg-amber-500 text-black font-bold'
                     : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
                 }`}>
-                📅 Mes réservations
+                Mes réservations
               </button>
             </>
           )}

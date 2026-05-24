@@ -8,3 +8,4 @@ export const vehiculeService = {
   changerStatut: (id, etat) => api.patch(`/vehicules/${id}/statut`, { etat }),
   supprimer:     (id)     => api.delete(`/vehicules/${id}`),
 };
+
